@@ -1,34 +1,29 @@
 <div align="center">
-  <a href="https://bemi.io">
-    <img width="1201" alt="bemi-banner" src="https://docs.bemi.io/img/bemi-banner.png">
+  <a href="https://pgstack.io">
   </a>
 
   <p align="center">
-    <a href="https://bemi.io">Website</a>
+    <a href="https://pgstack.io">Website</a>
     ·
-    <a href="https://docs.bemi.io">Docs</a>
+    <a href="https://pgstack.io/docs">Docs</a>
     ·
-    <a href="https://github.com/BemiHQ/bemi-supabase-js-example">Example</a>
+    <a href="https://github.com/pgstack-io/pgstack-supabase-js-example">Example</a>
     ·
-    <a href="https://github.com/BemiHQ/bemi-supabase-js/issues/new">Report Bug</a>
+    <a href="https://github.com/pgstack-io/pgstack-supabase-js/issues/new">Report Bug</a>
     ·
-    <a href="https://github.com/BemiHQ/bemi-supabase-js/issues/new">Request Feature</a>
+    <a href="https://github.com/pgstack-io/pgstack-supabase-js/issues/new">Request Feature</a>
     ·
     <a href="https://discord.gg/mXeZ6w2tGf">Discord</a>
-    ·
-    <a href="https://x.com/BemiHQ">X</a>
-    ·
-    <a href="https://www.linkedin.com/company/bemihq/about">LinkedIn</a>
   </p>
 </div>
 
-# Bemi Supabase JS
+# PgStack Supabase JS
 
-[Bemi](https://bemi.io) plugs into [Supabase JS](https://github.com/supabase/supabase-js) to automatically track data changes in a PostgreSQL database. It unlocks robust context-aware audit trails and time travel querying inside your application.
+[PgStack](https://pgstack.io) plugs into [Supabase JS](https://github.com/supabase/supabase-js) to automatically track data changes in a PostgreSQL database. It unlocks robust context-aware audit trails and time travel querying inside your application.
 
-Designed with simplicity and non-invasiveness in mind, Bemi doesn't require any alterations to your existing database structure. It operates in the background, empowering you with data change tracking features.
+Designed with simplicity and non-invasiveness in mind, PgStack doesn't require any alterations to your existing database structure. It operates in the background, empowering you with data change tracking features.
 
-This library is an optional Supabase JS integration, enabling you to pass application-specific context when performing database changes. This can include context such as the 'where' (API endpoint, worker, etc.), 'who' (user, cron job, etc.), and 'how' behind a change, thereby enriching the information captured by Bemi.
+This library is an optional Supabase JS integration, enabling you to pass application-specific context when performing database changes. This can include context such as the 'where' (API endpoint, worker, etc.), 'who' (user, cron job, etc.), and 'how' behind a change, thereby enriching the information captured by PgStack.
 
 ## Contents
 
@@ -48,11 +43,11 @@ This library is an optional Supabase JS integration, enabling you to pass applic
 - Scalability with an automatically provisioned cloud infrastructure
 - Full ownership of your data
 
-See [an example repo](https://github.com/BemiHQ/bemi-supabase-js-example) for Supabase JS that automatically tracks all changes.
+See [an example repo](https://github.com/pgstack-io/pgstack-supabase-js-example) for Supabase JS that automatically tracks all changes.
 
 ## Use cases
 
-There's a wide range of use cases that Bemi is built for! The tech was initially built as a compliance engineering system for fintech that supported $15B worth of assets under management, but has since been extracted into a general-purpose utility. Some use cases include:
+There's a wide range of use cases that PgStack is built for! The tech was initially built as a compliance engineering system for fintech that supported $15B worth of assets under management, but has since been extracted into a general-purpose utility. Some use cases include:
 
 - **Audit Trails:** Use logs for compliance purposes or surface them to customer support and external customers.
 - **Change Reversion:** Revert changes made by a user or rollback all data changes within an API request.
@@ -67,13 +62,13 @@ There's a wide range of use cases that Bemi is built for! The tech was initially
 Install the NPM package
 
 ```sh
-npm install @bemi-db/supabase-js
+npm install @pgstack-io/supabase-js
 ```
 
 Set application context by calling `setContext` in your [Supabase Edge Function](https://supabase.com/docs/guides/functions):
 
 ```ts
-import { setContext } from 'https://esm.sh/@bemi-db/supabase-js@0.1.0'
+import { setContext } from 'https://esm.sh/@pgstack-io/supabase-js@0.2.0'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.43.5'
 
 Deno.serve(async (req) => {
@@ -89,37 +84,37 @@ Deno.serve(async (req) => {
 })
 ```
 
-Make database changes and make sure they're all stored in a table called `changes` in the destination DB
+Make database changes and make sure they're all stored in the `audit.changes` table of your PgStack database
 
 ```
-psql -h [HOSTNAME] -U [USERNAME] -d [DATABASE] -c 'SELECT "primary_key", "table", "operation", "before", "after", "context", "committed_at" FROM changes;'
+psql [PGSTACK_DB_URL] -c 'SELECT "primary_key", "table", "operation", "before", "after", "context", "committed_at" FROM audit.changes;'
 
- primary_key | table | operation |                       before                      |                       after                        |                        context                                                                |      committed_at
--------------+-------+-----------+---------------------------------------------------+----------------------------------------------------+-----------------------------------------------------------------------------------------------+------------------------
- 26          | todo  | CREATE    | {}                                                | {"id": 26, "task": "Sleep", "isCompleted": false}  | {"method": "POST", "endpoint": "/todos", "payload": {"task": "Sleep", "isCompleted": false}   | 2023-12-11 17:09:09+00
- 27          | todo  | CREATE    | {}                                                | {"id": 27, "task": "Eat", "isCompleted": false}    | {"method": "POST", "endpoint": "/todos", "payload": {"task": "Eat", "isCompleted": false}}    | 2023-12-11 17:09:11+00
- 28          | todo  | CREATE    | {}                                                | {"id": 28, "task": "Repeat", "isCompleted": false} | {"method": "POST", "endpoint": "/todos", "payload": {"task": "Repeat", "isCompleted": false}} | 2023-12-11 17:09:13+00
- 26          | todo  | UPDATE    | {"id": 26, "task": "Sleep", "isCompleted": false} | {"id": 26, "task": "Sleep", "isCompleted": true}   | {"method": "PUT", "endpoint": "/todos/26/complete", "payload": {}}                            | 2023-12-11 17:09:15+00
- 27          | todo  | DELETE    | {"id": 27, "task": "Eat", "isCompleted": false}   | {}                                                 | {"method": "DELETE", "endpoint": "/todos/27", "payload": {}}                                  | 2023-12-11 17:09:18+00
+ primary_key | table | operation |                       before                      |                       after                        |                                             context                                              | committed_at
+-------------+-------+-----------+---------------------------------------------------+----------------------------------------------------+--------------------------------------------------------------------------------------------------+-----------------------
+ 26          | todos | CREATE    | {}                                                | {"id": 26, "task": "Sleep", "isCompleted": false}  | {"method": "POST", "endpoint": "/todos", "attributes": {"task": "Sleep", "isCompleted": false}}  | 2023-12-11 17:09:09+00
+ 27          | todos | CREATE    | {}                                                | {"id": 27, "task": "Eat", "isCompleted": false}    | {"method": "POST", "endpoint": "/todos", "attributes": {"task": "Eat", "isCompleted": false}}    | 2023-12-11 17:09:11+00
+ 28          | todos | CREATE    | {}                                                | {"id": 28, "task": "Repeat", "isCompleted": false} | {"method": "POST", "endpoint": "/todos", "attributes": {"task": "Repeat", "isCompleted": false}} | 2023-12-11 17:09:13+00
+ 26          | todos | UPDATE    | {"id": 26, "task": "Sleep", "isCompleted": false} | {"id": 26, "task": "Sleep", "isCompleted": true}   | {"method": "PUT", "endpoint": "/todos/26/complete", "attributes": {}}                            | 2023-12-11 17:09:15+00
+ 27          | todos | DELETE    | {"id": 27, "task": "Eat", "isCompleted": false}   | {}                                                 | {"method": "DELETE", "endpoint": "/todos/27", "attributes": {}}                                  | 2023-12-11 17:09:18+00
 ```
 
-Check out our [Supabase JS docs](https://docs.bemi.io/orms/supabase-js) for more details.
+Check out our [Supabase JS docs](https://pgstack.io/docs/audit/orms/supabase-js) for more details.
+
+When upgrading an existing installation, generate and apply a new Supabase migration before deploying the updated package. It replaces existing Bemi context triggers with PgStack triggers.
 
 ## Architecture overview
 
-Bemi is designed to be lightweight and secure. It takes a practical approach to achieving the benefits of [event sourcing](https://blog.bemi.io/rethinking-event-sourcing/) without requiring rearchitecting existing code, switching to highly specialized databases, or using unnecessary git-like abstractions on top of databases. We want your system to work the way it already does with your existing database to allow keeping things as simple as possible.
+PgStack is designed to be lightweight and secure. It takes a practical approach to achieving the benefits of event sourcing without requiring rearchitecting existing code, switching to highly specialized databases, or using unnecessary git-like abstractions on top of databases. We want your system to work the way it already does with your existing database to allow keeping things as simple as possible.
 
-Bemi plugs into both the database and application levels, ensuring 100% reliability and a comprehensive understanding of every change.
+PgStack plugs into both the database and application levels, ensuring 100% reliability and a comprehensive understanding of every change.
 
-On the database level, Bemi securely connects to PostgreSQL's [Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html)'s and implements [Change Data Capture](https://blog.bemi.io/cdc/). This allows tracking even the changes that get triggered via direct SQL.
+On the database level, PgStack securely connects to PostgreSQL's [Write-Ahead Log](https://www.postgresql.org/docs/current/wal-intro.html)'s and implements change data capture. This allows tracking even the changes that get triggered via direct SQL.
 
 On the application level, this package automatically passes application context to the replication logs to enhance the low-level database changes. For example, information about a user who made a change, an API endpoint where the change was triggered, a worker name that automatically triggered database changes, etc.
 
-Bemi workers then stitch the low-level data with the application context and store this information in a structured easily queryable format, as depicted below:
+PgStack workers then stitch the low-level data with the application context and store this information in a structured easily queryable format.
 
-![bemi-architechture](https://docs.bemi.io/img/architecture.png)
-
-The cloud solution includes worker ingesters, queues for fault tolerance, and a serverless PostgreSQL. If you are interested in running a self-hosted version yourself, see our [self-hosting docs](https://docs.bemi.io/self-hosting).
+The cloud solution includes worker ingesters, queues for fault tolerance, and a serverless PostgreSQL.
 
 ## License
 

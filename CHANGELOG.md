@@ -1,5 +1,3 @@
 # Changelog
 
-#### v0.1.0 - 2024-06-26
-
-- Create package
+See [GitHub Releases](https://github.com/pgstack-io/pgstack-supabase-js/releases) for version history and release notes.

@@ -8,6 +8,10 @@ export const setContext = async (supabase: any, context: any, options: { log: bo
   const contextJson = JSON.stringify(context)
   if (contextJson === '{}' || contextJson.length > MAX_CONTEXT_SIZE) return
 
-  const result = await supabase.rpc('bemi_set_context', { context: contextJson })
+  const args = { context: contextJson }
+  let result = await supabase.rpc('pgstack_set_context', args)
+  if (result.error?.code === 'PGRST202') {
+    result = await supabase.rpc('bemi_set_context', args)
+  }
   if (options.log) logger.log(result)
 }
