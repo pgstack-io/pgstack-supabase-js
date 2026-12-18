@@ -1,7 +1,7 @@
 {
   "name": "@bemi-db/supabase-js",
-  "version": "0.1.0",
-  "description": "Automatic data change tracking for Supabase JS",
+  "version": "0.1.1",
+  "description": "DEPRECATED: Renamed to @pgstack-io/supabase-js. Automatic data change tracking for Supabase JS",
   "main": "dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -13,14 +13,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git://github.com/BemiHQ/bemi-supabase-js.git"
+    "url": "https://github.com/pgstack-io/pgstack-supabase-js.git"
   },
-  "author": "",
+  "author": "Evgeny Li <evgeny@pgstack.io>",
   "license": "LGPL-3.0",
   "bugs": {
-    "url": "https://github.com/BemiHQ/bemi-supabase-js/issues"
+    "url": "https://github.com/pgstack-io/pgstack-supabase-js/issues"
   },
-  "homepage": "https://github.com/BemiHQ/bemi-supabase-js#readme",
+  "homepage": "https://github.com/pgstack-io/pgstack-supabase-js#readme",
   "dependencies": {
     "commander": "^12.1.0"
   },
